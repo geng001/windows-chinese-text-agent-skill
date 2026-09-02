@@ -1,8 +1,8 @@
-# 面向 AI 编码代理的 Windows UTF-8 Shell 规则
+# 面向 AI 编码代理的 Windows 中文文本读取规则
 
 [English README](README.en.md)
 
-这是一个给 AI 编码代理看的 Windows 中文文本处理规则集。它适合在 Windows 上读取、总结、修改包含中文的文件，或者处理中文路径、Git 输出、PowerShell/cmd 终端输出时使用。
+这是一个给 AI 编码代理看的 Windows 中文文本读取规则集。它不负责自动修复乱码，而是提醒 agent 在通过 PowerShell、cmd、Git 或脚本读取中文文件时，不要盲信第一次终端输出；如果输出异常，应先检查 shell 编码、文件编码和 Git 路径显示，再继续总结、判断或修改。
 
 这个仓库包含一份可直接安装到 Codex 的 skill，但规则本身尽量保持通用。你可以把同一套规则改写给 Codex、Claude Code、DeepSeek CLI、Cursor 或其他能读取项目指令的 AI 编码代理使用。
 

@@ -1,8 +1,8 @@
-# Windows UTF-8 Shell Rules for AI Coding Agents
+# Windows Chinese Text Reading Rules for AI Coding Agents
 
 [中文说明](README.md)
 
-A practical rule set for AI coding agents that read, summarize, diff, or modify Chinese text on Windows through PowerShell, cmd, Git, Python, or other shell-driven tools.
+Rules that help AI coding agents verify Windows Chinese text reads before summarizing, judging, or editing. It does not automatically fix mojibake; it nudges agents to check shell encoding, file encoding, and Git path display before trusting terminal output.
 
 The repository includes a Codex-ready skill package, but the guidance itself is intentionally agent-neutral. You can adapt the same rules for Codex, Claude Code, DeepSeek CLI, Cursor, or other coding agents that read project instructions.
 
