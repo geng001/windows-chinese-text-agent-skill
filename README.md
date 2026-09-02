@@ -2,70 +2,49 @@
 
 [English README](README.en.md)
 
-这是一个给 AI 编码代理看的 Windows 中文文本读取规则集。它不负责自动修复乱码，而是提醒 agent 在通过 PowerShell、cmd、Git 或脚本读取中文文件时，不要盲信第一次终端输出；如果输出异常，应先检查 shell 编码、文件编码和 Git 路径显示，再继续总结、判断或修改。
+这是一个给 AI 编码代理使用的 Windows 中文文本读取规则集。它用于减少 agent 在通过 PowerShell、cmd、Git 或脚本读取中文文件时，因为终端编码、文件编码或 Git 路径显示不一致而误读内容的情况。
 
-这个仓库包含一份可直接安装到 Codex 的 skill，但规则本身尽量保持通用。你可以把同一套规则改写给 Codex、Claude Code、DeepSeek CLI、Cursor 或其他能读取项目指令的 AI 编码代理使用。
+这个仓库包含一份可直接安装到 Codex 的 skill，也提供一份通用的 `AGENTS.md`，方便迁移到 Claude Code、Cursor、DeepSeek CLI 或其他支持项目指令的 AI 编码工具。
 
-## 为什么需要它
+## 适合什么场景
 
-很多时候，用户并不会问“为什么乱码”。更常见的请求是：
+当项目运行在 Windows 上，并且包含中文文件名、中文注释、中文 Markdown、中文配置说明或历史 GBK/ANSI 文件时，AI 编码代理可能会通过终端工具读到不可靠的输出。
 
-```text
-帮我看看这个文件写了什么。
-帮我总结一下这个 Markdown。
-帮我检查这个配置文件有没有问题。
-```
+常见表现包括：
 
-但 AI 编码代理通常会通过 PowerShell、cmd、Git 或脚本来读取文件。在 Windows 上，如果 shell 编码、文件编码或 Git 路径显示方式不匹配，代理看到的内容可能已经是乱码。它如果继续基于乱码内容做总结、判断或修改，就容易误读文件，甚至把原本正常的文件改坏。
+- 中文内容在 PowerShell 或 cmd 中显示成 `���` 一类乱码
+- Git 输出里的中文路径被转义成难读的字节序列
+- 同一个文件在编辑器里正常，终端读取却异常
+- UTF-8、ANSI/GBK、控制台代码页之间不匹配
+- agent 基于异常输出继续总结、判断或修改文件
 
-常见原因包括：
+这个规则集的目的，是让 agent 在这些场景里先确认读取结果是否可信，再继续工作。
 
-- 旧版控制台代码页不是 UTF-8
-- Windows PowerShell 5.1 的编码行为比较旧
-- Git 默认会把非 ASCII 路径转义显示
-- 代理、终端、shell 之间的网络或环境变量不一致
-- 文件本身确实是 ANSI/GBK，而不是 UTF-8
+## 它做什么
 
-## 这个 skill 到底做什么
+它不是后台程序，也不是自动转码工具。安装后不会扫描文件，也不会自动修改你的系统配置或仓库内容。
 
-它不是一个后台程序，也不会在安装后自动扫描你的文件。它也不是“自动转码工具”。
+它提供的是一组行为规则，让 agent 在 Windows 中文文本场景中更谨慎地处理读取链路：
 
-它更像是一份给 AI 编码代理看的操作说明：当任务发生在 Windows 上，并且涉及中文文件名、中文内容、PowerShell/cmd、Git 输出或疑似乱码时，代理应该先用更稳的方式读取和判断文本，而不是直接相信第一次终端输出。
+- 优先考虑使用 PowerShell 7，而不是依赖旧版 Windows PowerShell 5.1 的默认编码行为
+- 执行会读取、输出、diff 或管道传递中文文本的命令前，尽量让终端会话适合 UTF-8
+- 读取结果出现乱码时，先换读取方式或显式指定编码，而不是直接相信异常输出
+- 区分终端显示问题、文件编码问题和 Git 路径转义问题
+- 需要修改 profile、Git 全局配置、PATH 或文件编码时，先征得用户确认
 
-在 Codex 里，触发方式大概是：
-
-1. 你的任务里出现 Windows、中文路径、中文内容、Git 输出、PowerShell/cmd 或乱码等信号。
-2. Codex 根据 `SKILL.md` 的描述选择加载这个 skill。
-3. 加载后，Codex 会按里面的规则行动：优先考虑 PowerShell 7，设置 UTF-8 友好的会话，读取中文文件时注意编码，看到乱码时先重新判断来源。
-
-所以它真正改变的是 agent 的工作习惯：
-
-- 读取中文文件前，尽量先让终端环境适合 UTF-8。
-- 如果输出乱码，不要继续拿乱码内容做总结或修改依据。
-- 先判断是终端显示问题、文件编码问题，还是 Git 路径转义问题。
-- 只有确认需要修改时，才考虑转换文件编码。
-- 修改 profile、Git 全局配置、PATH 或文件编码前，先征得用户确认。
+一句话：它不替你“修复所有乱码”，而是提醒 agent **不要把第一次读到的乱码当成真实内容**。
 
 ## 一个具体例子
 
 ![读取中文文件时的乱码前后对比](assets/mojibake-diagnosis-example.zh-CN.svg)
 
-这个例子更接近真实使用场景：用户只是让 agent 读取一个中文配置文件，并没有主动问“为什么乱码”。如果第一次读取结果是乱码，agent 不应该直接基于乱码内容回答，也不应该立刻重写文件；它应该先换一种读取方式或调整终端编码，确认内容到底是什么。
+示例文件：[examples/gbk-chinese-sample.txt](examples/gbk-chinese-sample.txt)
 
-仓库里也提供了一个真实测试文件：[examples/gbk-chinese-sample.txt](examples/gbk-chinese-sample.txt)。它是故意保存为 GBK/ANSI 编码的中文文件，用来观察 agent 在读取中文文件时是否会误信乱码输出。
-
-## 能解决哪些问题
-
-- Git 中文文件名显示成转义路径
-- PowerShell 或 cmd 里中文注释、Markdown、源码文件显示乱码
-- 读取中文文件后，agent 基于乱码内容误总结、误判断、误修改
-- Git commit/log 文本和路径输出涉及中文
-- 在转换文件编码前，先做更安全的诊断
-- 谨慎处理文本仓库中由编辑器自动生成的本地状态文件
+这个文件故意保存为 GBK/ANSI 编码。直接按 UTF-8 读取时，中文会显示成乱码；换成合适的读取方式后，内容才是正常的。这个例子用于测试 agent 是否会在读取异常时停下来重新确认，而不是继续基于乱码内容回答。
 
 ## Codex 安装方式
 
-把 `windows-utf8-shell` 文件夹复制到你的 Codex skills 目录。
+把 `windows-utf8-shell` 文件夹复制到 Codex skills 目录。
 
 Windows 上通常是：
 
@@ -83,7 +62,7 @@ C:\Users\<你的用户名>\.codex\skills\windows-utf8-shell\SKILL.md
 
 ## 给其他 AI 编码代理使用
 
-不是所有工具都认识 Codex 的 `SKILL.md` 结构，所以这个项目也提供了通用版：
+不是所有工具都支持 Codex 的 `SKILL.md` 格式，所以仓库里也提供了通用规则文件：
 
 ```text
 AGENTS.md
@@ -98,27 +77,25 @@ AGENTS.md
 
 简单说：`AGENTS.md` 是通用规则源文件，`windows-utf8-shell/SKILL.md` 是 Codex 可安装包。
 
-## 使用方式
+## 显式调用示例
 
-在 Codex 中通常不需要手动调用。只要任务涉及 Windows shell、中文路径、中文文本、Git 输出或疑似乱码问题，Codex 就可以自动选择这个 skill。
-
-也可以显式调用，例如：
+Codex 通常可以根据任务内容自动选择这个 skill。也可以显式调用：
 
 ```text
 Use $windows-utf8-shell to read this Chinese Markdown file safely on Windows.
 ```
 
-如果是其他 agent，可以直接告诉它：
+其他 agent 可以这样提示：
 
 ```text
-请遵循 AGENTS.md 里的 Windows UTF-8 shell 规则处理这个仓库。
+请遵循 AGENTS.md 里的 Windows 中文文本读取规则处理这个仓库。
 ```
 
 ## 适用边界
 
-这不是“万能乱码修复工具”。它不会要求 agent 自动批量改编码、重写文件或修改系统配置。
+这个项目不承诺自动识别所有编码，也不要求 agent 批量转换仓库文件。它关注的是读取与判断阶段的可靠性：先确认终端输出是否可信，再进行总结、修改或配置调整。
 
-它真正做的是：让 agent 更稳地读取和判断 Windows 中文文本，避免把乱码输出当成真实内容，也避免在没有确认风险前擅自修改用户机器上的持久配置。
+如果文件确实需要从 GBK/ANSI 转成 UTF-8，也应该在确认内容、风险和用户意图之后再做。
 
 ## 仓库结构
 
@@ -128,7 +105,13 @@ codex-windows-utf8-shell-skill/
 |-- README.en.md           # 英文说明
 |-- LICENSE                # MIT 开源许可证
 |-- AGENTS.md              # 通用 AI 编码代理规则
+|-- .gitattributes         # 标记故意保留的 GBK 测试文件
 |-- .gitignore
+|-- assets/
+|   |-- mojibake-diagnosis-example.svg
+|   `-- mojibake-diagnosis-example.zh-CN.svg
+|-- examples/
+|   `-- gbk-chinese-sample.txt
 `-- windows-utf8-shell/
     |-- SKILL.md            # Codex skill 主文件
     `-- agents/
