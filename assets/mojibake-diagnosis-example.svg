@@ -20,7 +20,7 @@
     .note { font: 16px "Segoe UI", Arial, sans-serif; fill: #24292f; }
   </style>
   <rect class="bg" width="1120" height="620" rx="18"/>
-  <text x="48" y="58" class="title">Concrete example: mojibake is not always file corruption</text>
+  <text x="48" y="58" class="title">Concrete example: mojibake does not always mean file corruption</text>
   <text x="48" y="88" class="subtitle">The agent should diagnose terminal encoding, file encoding, and Git path quoting before rewriting files.</text>
 
   <rect x="48" y="122" width="492" height="390" rx="12" class="card"/>
@@ -31,7 +31,7 @@
   <text x="144" y="149" class="terminal-title">PowerShell output</text>
   <text x="72" y="198" class="label-bad">Before: wrong conclusion</text>
   <text x="72" y="240" class="code muted">PS&gt; Get-Content .gitignore -Encoding UTF8</text>
-  <text x="72" y="282" class="code bad"># Obsidian ���ı�������</text>
+  <text x="72" y="282" class="code bad"># �����������ļ�����</text>
   <text x="72" y="318" class="code bad"># �����������ļ���...</text>
   <text x="72" y="374" class="note">Bad agent reaction:</text>
   <text x="72" y="408" class="code bad">"The file is corrupted. Rewrite it."</text>
@@ -45,8 +45,8 @@
   <text x="676" y="149" class="terminal-title">PowerShell output</text>
   <text x="604" y="198" class="label-good">After: safer diagnosis</text>
   <text x="604" y="240" class="code muted">PS&gt; Get-Content .gitignore -Encoding ansi</text>
-  <text x="604" y="282" class="code good"># Obsidian 核心本地配置</text>
-  <text x="604" y="318" class="code good"># 工作区布局文件...</text>
+  <text x="604" y="282" class="code good"># Project local settings</text>
+  <text x="604" y="318" class="code good"># Workspace state files...</text>
   <text x="604" y="374" class="note">Good agent reaction:</text>
   <text x="604" y="408" class="code good">"This is likely ANSI/GBK, not corruption."</text>
   <text x="604" y="462" class="note">Next step: ask before converting to UTF-8.</text>

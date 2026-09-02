@@ -20,11 +20,19 @@ These rules teach an agent to slow down at the right moment: prefer PowerShell 7
 - Safer diagnosis before converting or rewriting file encodings
 - Careful handling of editor-generated local state files in text repositories
 
+## How It Works
+
+This skill is not a background program, and it does not automatically scan every file after installation.
+
+It is a set of working rules for AI coding agents. When a task involves Windows, Chinese paths, Chinese text, PowerShell/cmd, Git output, or suspected mojibake, Codex can select and load the skill based on the `SKILL.md` description. Once loaded, the agent is nudged to check terminal encoding, file encoding, and Git path display before deciding what to do next.
+
+Its job is not to automatically fix every mojibake symptom. Its job is to help the agent avoid three common mistakes: choosing the wrong shell, reading text with the wrong encoding, and treating display mojibake as file corruption. Persistent changes to shell profiles, global Git config, PATH, or file encodings should still require user approval.
+
 ## A Concrete Example
 
 ![Mojibake diagnosis before and after](assets/mojibake-diagnosis-example.svg)
 
-The point is not to convert every file to UTF-8. The point is to diagnose where the mojibake comes from first. The left side shows Chinese text misread as UTF-8; the right side shows the same content read with its actual encoding. A safer agent diagnoses first, then changes files only when needed.
+This example shows that the same text file may look broken when read as UTF-8, but appear normal when read with its actual encoding. The skill reminds the agent to diagnose that difference before saying "the file is corrupted" or rewriting it.
 
 ## Installation for Codex
 

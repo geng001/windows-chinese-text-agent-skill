@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="620" viewBox="0 0 1120 620" role="img" aria-labelledby="title desc">
+  <title id="title">Windows 中文乱码诊断示例</title>
+  <desc id="desc">一个终端前后对比示例：左边是误读后的乱码，右边是正确判断后的处理方式。</desc>
+  <style>
+    .bg { fill: #f6f8fa; }
+    .card { fill: #ffffff; stroke: #d0d7de; stroke-width: 1; }
+    .topbar { fill: #24292f; }
+    .dot-red { fill: #ff5f56; }
+    .dot-yellow { fill: #ffbd2e; }
+    .dot-green { fill: #27c93f; }
+    .title { font: 700 24px "Microsoft YaHei", "Segoe UI", Arial, sans-serif; fill: #24292f; }
+    .subtitle { font: 16px "Microsoft YaHei", "Segoe UI", Arial, sans-serif; fill: #57606a; }
+    .label-bad { font: 700 18px "Microsoft YaHei", "Segoe UI", Arial, sans-serif; fill: #cf222e; }
+    .label-good { font: 700 18px "Microsoft YaHei", "Segoe UI", Arial, sans-serif; fill: #1a7f37; }
+    .terminal-title { font: 13px "Segoe UI", Arial, sans-serif; fill: #f6f8fa; }
+    .code { font: 18px Consolas, "Cascadia Mono", "Microsoft YaHei", monospace; fill: #24292f; }
+    .muted { fill: #6e7781; }
+    .bad { fill: #cf222e; }
+    .good { fill: #1a7f37; }
+    .note { font: 16px "Microsoft YaHei", "Segoe UI", Arial, sans-serif; fill: #24292f; }
+  </style>
+  <rect class="bg" width="1120" height="620" rx="18"/>
+  <text x="48" y="58" class="title">具体例子：看到乱码，不等于文件坏了</text>
+  <text x="48" y="88" class="subtitle">这个 skill 会提醒 agent 先判断终端编码、文件编码和 Git 路径显示，再决定要不要改文件。</text>
+
+  <rect x="48" y="122" width="492" height="390" rx="12" class="card"/>
+  <rect x="48" y="122" width="492" height="42" rx="12" class="topbar"/>
+  <circle cx="76" cy="143" r="6" class="dot-red"/>
+  <circle cx="96" cy="143" r="6" class="dot-yellow"/>
+  <circle cx="116" cy="143" r="6" class="dot-green"/>
+  <text x="144" y="149" class="terminal-title">PowerShell output</text>
+  <text x="72" y="198" class="label-bad">没有规则时：容易误判</text>
+  <text x="72" y="240" class="code muted">PS&gt; Get-Content .gitignore -Encoding UTF8</text>
+  <text x="72" y="282" class="code bad"># �����������ļ�����</text>
+  <text x="72" y="318" class="code bad"># ������������...</text>
+  <text x="72" y="374" class="note">不好的反应：</text>
+  <text x="72" y="408" class="code bad">“文件坏了，我来重写。”</text>
+  <text x="72" y="462" class="note">风险：把原本正常的 ANSI/GBK 文件覆盖掉。</text>
+
+  <rect x="580" y="122" width="492" height="390" rx="12" class="card"/>
+  <rect x="580" y="122" width="492" height="42" rx="12" class="topbar"/>
+  <circle cx="608" cy="143" r="6" class="dot-red"/>
+  <circle cx="628" cy="143" r="6" class="dot-yellow"/>
+  <circle cx="648" cy="143" r="6" class="dot-green"/>
+  <text x="676" y="149" class="terminal-title">PowerShell output</text>
+  <text x="604" y="198" class="label-good">使用规则后：先诊断</text>
+  <text x="604" y="240" class="code muted">PS&gt; Get-Content .gitignore -Encoding ansi</text>
+  <text x="604" y="282" class="code good"># 项目本地配置</text>
+  <text x="604" y="318" class="code good"># 工作区状态文件...</text>
+  <text x="604" y="374" class="note">更稳的反应：</text>
+  <text x="604" y="408" class="code good">“这更像是编码不匹配，不是文件损坏。”</text>
+  <text x="604" y="462" class="note">下一步：需要转码时，先征得用户确认。</text>
+
+  <rect x="48" y="540" width="1024" height="42" rx="8" fill="#ddf4ff" stroke="#54aeef"/>
+  <text x="72" y="567" class="note">一句话：它不是自动修复器，而是让 agent 在读写中文文件前先用正确的判断方式。</text>
+</svg>
+
