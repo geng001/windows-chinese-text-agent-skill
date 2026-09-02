@@ -1,4 +1,4 @@
-# Windows UTF-8 Shell Rules
+# Windows Chinese Text Agent Rules
 
 Use these rules when working on Windows projects with Chinese filenames or content, especially when an agent needs to read, summarize, diff, or modify text through PowerShell, cmd, Git, Python, or other shell-driven tools.
 
@@ -58,4 +58,3 @@ If Git still warns about inaccessible global ignore files or config paths, repor
 For Markdown, source, configuration, and other text repositories on Windows, assume UTF-8 only when the file content or project convention supports it. Some older files may be ANSI/GBK, so check before converting.
 
 Be careful with editor-generated local state files, cache files, and workspace/session files. They may be machine-local, frequently rewritten, or unsuitable for broad repository changes.
-

@@ -1,11 +1,11 @@
 ---
-name: windows-utf8-shell
+name: windows-chinese-text-agent-skill
 description: Use when working on Windows projects with Chinese filenames or content, especially when reading, summarizing, diffing, or modifying text through PowerShell, cmd, Git, Python, or shell-driven tools may produce mojibake or encoding-related output problems.
 metadata:
-  short-description: Keep Windows shell work UTF-8 friendly
+  short-description: Read Windows Chinese text safely
 ---
 
-# Windows UTF-8 Shell
+# Windows Chinese Text Agent Skill
 
 Use this skill when a task involves Windows shell commands, Chinese paths or text, Git output, or suspected mojibake such as unreadable Chinese comments. Also use it before relying on terminal output from files that may contain Chinese, even if the user did not explicitly report an encoding problem. The guidance is suitable for other AI coding agents, but this folder is packaged in Codex skill format.
 
@@ -66,4 +66,3 @@ If Git still warns about inaccessible global ignore files or config paths, repor
 For Markdown, source, configuration, and other text repositories on Windows, assume UTF-8 only when the file content or project convention supports it. Some older files may be ANSI/GBK, so check before converting.
 
 Be careful with editor-generated local state files, cache files, and workspace/session files. They may be machine-local, frequently rewritten, or unsuitable for broad repository changes.
-

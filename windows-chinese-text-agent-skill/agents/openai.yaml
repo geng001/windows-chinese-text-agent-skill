@@ -1,0 +1,3 @@
+interface:
+  display_name: "Windows Chinese Text Agent Skill"
+  short_description: "Read Windows Chinese text safely across PowerShell, cmd, Git, UTF-8, and GBK/ANSI."

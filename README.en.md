@@ -1,8 +1,8 @@
-# Windows Chinese Text Reading Rules for AI Coding Agents
+# Windows Chinese Text Agent Skill
 
 [中文说明](README.md)
 
-A rule set for AI coding agents that work with Chinese text on Windows. It helps reduce cases where an agent misreads Chinese files because PowerShell, cmd, Git, scripts, file encodings, or terminal output are not aligned.
+A skill / rule set for AI coding agents that work with Chinese text on Windows. It helps reduce cases where an agent misreads Chinese files because PowerShell, cmd, Git, scripts, file encodings, or terminal output are not aligned.
 
 This repository includes a Codex-ready skill package and a portable `AGENTS.md` rule file. The same guidance can be adapted for Codex, Claude Code, Cursor, DeepSeek CLI, or other AI coding tools that read project instructions.
 
@@ -44,18 +44,18 @@ This file is intentionally saved as GBK/ANSI Chinese text. If it is read as UTF-
 
 ## Installation for Codex
 
-Copy the `windows-utf8-shell` folder into your Codex skills directory.
+Copy the `windows-chinese-text-agent-skill` folder into your Codex skills directory.
 
 On Windows, the target path usually looks like this:
 
 ```text
-C:\Users\<your-user>\.codex\skills\windows-utf8-shell\SKILL.md
+C:\Users\<your-user>\.codex\skills\windows-chinese-text-agent-skill\SKILL.md
 ```
 
 On Unix-like systems, the equivalent path is usually:
 
 ```text
-~/.codex/skills/windows-utf8-shell/SKILL.md
+~/.codex/skills/windows-chinese-text-agent-skill/SKILL.md
 ```
 
 Restart Codex, or start a new task, so the skill list can refresh.
@@ -70,19 +70,19 @@ AGENTS.md
 
 You can copy or adapt those rules for different tools:
 
-- Codex: install `windows-utf8-shell/` as a skill, or place `AGENTS.md` in a project
+- Codex: install `windows-chinese-text-agent-skill/` as a skill, or place `AGENTS.md` in a project
 - Claude Code: adapt `AGENTS.md` into project-level agent instructions
 - Cursor: copy the rules into project rules or team rules
 - DeepSeek CLI or other agents: include the rule set in the project-level instruction file if supported
 
-In short: `AGENTS.md` is the portable source version, and `windows-utf8-shell/SKILL.md` is the Codex package.
+In short: `AGENTS.md` is the portable source version, and `windows-chinese-text-agent-skill/SKILL.md` is the Codex package.
 
 ## Explicit Invocation
 
 Codex can usually select this skill automatically based on the task context. You can also invoke it explicitly:
 
 ```text
-Use $windows-utf8-shell to read this Chinese Markdown file safely on Windows.
+Use $windows-chinese-text-agent-skill to read this Chinese Markdown file safely on Windows.
 ```
 
 For other agents, you can prompt them like this:
@@ -100,7 +100,7 @@ If a file really needs to be converted from GBK/ANSI to UTF-8, that should happe
 ## Repository Layout
 
 ```text
-codex-windows-utf8-shell-skill/
+windows-chinese-text-agent-skill/
 |-- README.md              # Chinese README shown by GitHub by default
 |-- README.en.md           # English README
 |-- LICENSE                # MIT license
@@ -112,7 +112,7 @@ codex-windows-utf8-shell-skill/
 |   `-- mojibake-diagnosis-example.zh-CN.svg
 |-- examples/
 |   `-- gbk-chinese-sample.txt
-`-- windows-utf8-shell/
+`-- windows-chinese-text-agent-skill/
     |-- SKILL.md            # Codex skill entrypoint
     `-- agents/
         `-- openai.yaml     # Codex UI metadata

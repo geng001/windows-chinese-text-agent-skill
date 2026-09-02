@@ -1,8 +1,8 @@
-# 面向 AI 编码代理的 Windows 中文文本读取规则
+# Windows 中文文本 Agent Skill
 
 [English README](README.en.md)
 
-这是一个给 AI 编码代理使用的 Windows 中文文本读取规则集。它用于减少 agent 在通过 PowerShell、cmd、Git 或脚本读取中文文件时，因为终端编码、文件编码或 Git 路径显示不一致而误读内容的情况。
+这是一个给 AI 编码代理使用的 Windows 中文文本读取 skill / 规则集。它用于减少 agent 在通过 PowerShell、cmd、Git 或脚本读取中文文件时，因为终端编码、文件编码或 Git 路径显示不一致而误读内容的情况。
 
 这个仓库包含一份可直接安装到 Codex 的 skill，也提供一份通用的 `AGENTS.md`，方便迁移到 Claude Code、Cursor、DeepSeek CLI 或其他支持项目指令的 AI 编码工具。
 
@@ -44,18 +44,18 @@
 
 ## Codex 安装方式
 
-把 `windows-utf8-shell` 文件夹复制到 Codex skills 目录。
+把 `windows-chinese-text-agent-skill` 文件夹复制到 Codex skills 目录。
 
 Windows 上通常是：
 
 ```text
-C:\Users\<你的用户名>\.codex\skills\windows-utf8-shell\SKILL.md
+C:\Users\<你的用户名>\.codex\skills\windows-chinese-text-agent-skill\SKILL.md
 ```
 
 类 Unix 系统上通常是：
 
 ```text
-~/.codex/skills/windows-utf8-shell/SKILL.md
+~/.codex/skills/windows-chinese-text-agent-skill/SKILL.md
 ```
 
 复制后重启 Codex，或者开启一个新的任务，让 skill 列表刷新。
@@ -70,19 +70,19 @@ AGENTS.md
 
 你可以根据不同工具复制或改写其中的规则：
 
-- Codex：安装 `windows-utf8-shell/` 作为 skill，或者在项目中放置 `AGENTS.md`
+- Codex：安装 `windows-chinese-text-agent-skill/` 作为 skill，或者在项目中放置 `AGENTS.md`
 - Claude Code：把 `AGENTS.md` 中的规则放进项目级 agent 指令
 - Cursor：把规则放进项目 Rules 或团队规则
 - DeepSeek CLI 或其他 agent：如果支持项目指令文件，就把这套规则放进去
 
-简单说：`AGENTS.md` 是通用规则源文件，`windows-utf8-shell/SKILL.md` 是 Codex 可安装包。
+简单说：`AGENTS.md` 是通用规则源文件，`windows-chinese-text-agent-skill/SKILL.md` 是 Codex 可安装包。
 
 ## 显式调用示例
 
 Codex 通常可以根据任务内容自动选择这个 skill。也可以显式调用：
 
 ```text
-Use $windows-utf8-shell to read this Chinese Markdown file safely on Windows.
+Use $windows-chinese-text-agent-skill to read this Chinese Markdown file safely on Windows.
 ```
 
 其他 agent 可以这样提示：
@@ -100,7 +100,7 @@ Use $windows-utf8-shell to read this Chinese Markdown file safely on Windows.
 ## 仓库结构
 
 ```text
-codex-windows-utf8-shell-skill/
+windows-chinese-text-agent-skill/
 |-- README.md              # 中文说明，GitHub 默认展示
 |-- README.en.md           # 英文说明
 |-- LICENSE                # MIT 开源许可证
@@ -112,7 +112,7 @@ codex-windows-utf8-shell-skill/
 |   `-- mojibake-diagnosis-example.zh-CN.svg
 |-- examples/
 |   `-- gbk-chinese-sample.txt
-`-- windows-utf8-shell/
+`-- windows-chinese-text-agent-skill/
     |-- SKILL.md            # Codex skill 主文件
     `-- agents/
         `-- openai.yaml     # Codex 界面展示信息
@@ -121,4 +121,3 @@ codex-windows-utf8-shell-skill/
 ## 许可证
 
 MIT
-
