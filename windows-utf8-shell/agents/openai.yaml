@@ -1,0 +1,4 @@
+interface:
+  display_name: "Windows UTF-8 Shell"
+  short_description: "Keep Windows shell work UTF-8 friendly for Chinese paths and text."
+
