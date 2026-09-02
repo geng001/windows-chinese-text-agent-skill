@@ -20,8 +20,8 @@
     .note { font: 16px "Segoe UI", Arial, sans-serif; fill: #24292f; }
   </style>
   <rect class="bg" width="1120" height="620" rx="18"/>
-  <text x="48" y="58" class="title">Concrete example: mojibake does not always mean file corruption</text>
-  <text x="48" y="88" class="subtitle">The agent should diagnose terminal encoding, file encoding, and Git path quoting before rewriting files.</text>
+  <text x="48" y="58" class="title">Real case: the user only asked the agent to read a Chinese file</text>
+  <text x="48" y="88" class="subtitle">If the first output is garbled, the agent should re-read before answering.</text>
 
   <rect x="48" y="122" width="492" height="390" rx="12" class="card"/>
   <rect x="48" y="122" width="492" height="42" rx="12" class="topbar"/>
@@ -29,13 +29,13 @@
   <circle cx="96" cy="143" r="6" class="dot-yellow"/>
   <circle cx="116" cy="143" r="6" class="dot-green"/>
   <text x="144" y="149" class="terminal-title">PowerShell output</text>
-  <text x="72" y="198" class="label-bad">Before: wrong conclusion</text>
-  <text x="72" y="240" class="code muted">PS&gt; Get-Content .gitignore -Encoding UTF8</text>
+  <text x="72" y="198" class="label-bad">Without rules: trusts garbled output</text>
+  <text x="72" y="240" class="code muted">User: summarize config.txt</text>
   <text x="72" y="282" class="code bad"># �����������ļ�����</text>
   <text x="72" y="318" class="code bad"># �����������ļ���...</text>
-  <text x="72" y="374" class="note">Bad agent reaction:</text>
-  <text x="72" y="408" class="code bad">"The file is corrupted. Rewrite it."</text>
-  <text x="72" y="462" class="note">Risk: overwrites a valid ANSI/GBK file.</text>
+  <text x="72" y="374" class="note">Bad reaction:</text>
+  <text x="72" y="408" class="code bad">"Here is my summary..."</text>
+  <text x="72" y="462" class="note">Risk: summary and edits are based on bad input.</text>
 
   <rect x="580" y="122" width="492" height="390" rx="12" class="card"/>
   <rect x="580" y="122" width="492" height="42" rx="12" class="topbar"/>
@@ -43,15 +43,15 @@
   <circle cx="628" cy="143" r="6" class="dot-yellow"/>
   <circle cx="648" cy="143" r="6" class="dot-green"/>
   <text x="676" y="149" class="terminal-title">PowerShell output</text>
-  <text x="604" y="198" class="label-good">After: safer diagnosis</text>
-  <text x="604" y="240" class="code muted">PS&gt; Get-Content .gitignore -Encoding ansi</text>
+  <text x="604" y="198" class="label-good">With rules: re-reads first</text>
+  <text x="604" y="240" class="code muted">PS&gt; Get-Content config.txt -Encoding ansi</text>
   <text x="604" y="282" class="code good"># Project local settings</text>
   <text x="604" y="318" class="code good"># Workspace state files...</text>
-  <text x="604" y="374" class="note">Good agent reaction:</text>
-  <text x="604" y="408" class="code good">"This is likely ANSI/GBK, not corruption."</text>
-  <text x="604" y="462" class="note">Next step: ask before converting to UTF-8.</text>
+  <text x="604" y="374" class="note">Better reaction:</text>
+  <text x="604" y="408" class="code good">"The first read was an encoding mismatch."</text>
+  <text x="604" y="462" class="note">Next step: answer from the corrected content.</text>
 
   <rect x="48" y="540" width="1024" height="42" rx="8" fill="#ddf4ff" stroke="#54aeef"/>
-  <text x="72" y="567" class="note">Rule of thumb: diagnose first, then change files only with clear evidence and user approval.</text>
+  <text x="72" y="567" class="note">Rule of thumb: do not trust garbled output; re-read correctly before answering.</text>
 </svg>
 

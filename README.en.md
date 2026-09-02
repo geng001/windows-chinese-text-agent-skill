@@ -2,37 +2,64 @@
 
 [中文说明](README.md)
 
-A small, practical rule set for AI coding agents working on Windows projects with Chinese paths, Chinese text, Git output, PowerShell, cmd, and UTF-8 encoding edge cases.
+A practical rule set for AI coding agents that read, summarize, diff, or modify Chinese text on Windows through PowerShell, cmd, Git, Python, or other shell-driven tools.
 
 The repository includes a Codex-ready skill package, but the guidance itself is intentionally agent-neutral. You can adapt the same rules for Codex, Claude Code, DeepSeek CLI, Cursor, or other coding agents that read project instructions.
 
 ## Why This Exists
 
-On Windows, Chinese text can look corrupted even when the file itself is fine. Common causes include legacy console code pages, Windows PowerShell 5.1 encoding behavior, Git path quoting, proxy-shell differences, or files that are actually encoded as ANSI/GBK.
+Users usually do not start by asking "why is this mojibake?" More often, they ask for ordinary file work:
 
-These rules teach an agent to slow down at the right moment: prefer PowerShell 7 when available, make terminal sessions UTF-8 friendly, distinguish display problems from file-encoding problems, and ask before making persistent machine-level changes.
+```text
+Tell me what this file says.
+Summarize this Markdown file.
+Check whether this config file has problems.
+```
+
+But AI coding agents often read files through PowerShell, cmd, Git, or scripts. On Windows, if the shell encoding, file encoding, or Git path display does not match the content, the agent may see mojibake before it ever answers the user. If it keeps summarizing, judging, or editing based on that broken output, it can misunderstand the file or damage content that was valid all along.
+
+Common causes include:
+
+- Legacy console code pages that are not UTF-8
+- Windows PowerShell 5.1 encoding behavior
+- Git escaping non-ASCII paths by default
+- Proxy, terminal, and shell environments behaving differently
+- Files that are actually ANSI/GBK rather than UTF-8
+
+## What This Skill Does
+
+This is not a background program. It does not automatically scan files after installation, and it is not an automatic transcoding tool.
+
+It is a set of operating rules for AI coding agents. When a task happens on Windows and involves Chinese filenames, Chinese content, PowerShell/cmd, Git output, or suspected mojibake, the agent should read and judge text more carefully instead of trusting the first terminal output.
+
+In Codex, the flow is roughly:
+
+1. The task contains signals such as Windows, Chinese paths, Chinese text, Git output, PowerShell/cmd, or mojibake.
+2. Codex selects this skill based on the `SKILL.md` description.
+3. Once loaded, Codex follows the rules: prefer PowerShell 7, make sessions UTF-8 friendly, read Chinese text with encoding in mind, and re-check the source when output looks garbled.
+
+The skill changes the agent's working habits:
+
+- Before reading Chinese files, try to make the terminal environment UTF-8 friendly.
+- If output is garbled, do not summarize or edit based on that garbled text.
+- First distinguish terminal display issues, file encoding issues, and Git path quoting issues.
+- Convert file encodings only when there is clear evidence that conversion is needed.
+- Ask before changing shell profiles, global Git config, PATH, or file encodings.
+
+## A Concrete Example
+
+![Mojibake when reading a Chinese file](assets/mojibake-diagnosis-example.svg)
+
+This is closer to the real use case: the user only asks the agent to read a Chinese config file. They did not ask "why is this mojibake?" If the first read is garbled, the agent should not answer from that garbled output or immediately rewrite the file. It should re-read with a better shell or encoding choice and confirm what the file actually says.
 
 ## What It Helps With
 
 - Chinese filenames rendered as escaped Git paths
 - Chinese comments, Markdown, or source files showing as mojibake in PowerShell or cmd
+- Agents mis-summarizing, misjudging, or mis-editing after reading garbled output
 - Git commit/log text and path output involving Chinese
 - Safer diagnosis before converting or rewriting file encodings
 - Careful handling of editor-generated local state files in text repositories
-
-## How It Works
-
-This skill is not a background program, and it does not automatically scan every file after installation.
-
-It is a set of working rules for AI coding agents. When a task involves Windows, Chinese paths, Chinese text, PowerShell/cmd, Git output, or suspected mojibake, Codex can select and load the skill based on the `SKILL.md` description. Once loaded, the agent is nudged to check terminal encoding, file encoding, and Git path display before deciding what to do next.
-
-Its job is not to automatically fix every mojibake symptom. Its job is to help the agent avoid three common mistakes: choosing the wrong shell, reading text with the wrong encoding, and treating display mojibake as file corruption. Persistent changes to shell profiles, global Git config, PATH, or file encodings should still require user approval.
-
-## A Concrete Example
-
-![Mojibake diagnosis before and after](assets/mojibake-diagnosis-example.svg)
-
-This example shows that the same text file may look broken when read as UTF-8, but appear normal when read with its actual encoding. The skill reminds the agent to diagnose that difference before saying "the file is corrupted" or rewriting it.
 
 ## Installation for Codex
 
@@ -72,14 +99,14 @@ You usually do not need to call the Codex skill explicitly. It is designed to be
 You can also invoke it directly in a request, for example:
 
 ```text
-Use $windows-utf8-shell to inspect why this Chinese .gitignore displays as mojibake.
+Use $windows-utf8-shell to read this Chinese Markdown file safely on Windows.
 ```
 
 For non-Codex agents, ask the agent to follow the Windows UTF-8 shell rules in `AGENTS.md`.
 
 ## Scope
 
-This is not a universal encoding repair tool. It does not tell agents to automatically rewrite files or bulk-convert a repository. Its job is to improve diagnosis and command choices so the agent avoids treating every mojibake symptom as real file corruption.
+This is not a universal encoding repair tool. It does not tell agents to automatically rewrite files or bulk-convert a repository. Its job is to help agents read and judge Windows Chinese text more reliably, avoid treating garbled output as source truth, and avoid changing persistent user settings without approval.
 
 ## Repository Layout
 

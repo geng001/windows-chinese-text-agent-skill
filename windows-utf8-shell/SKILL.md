@@ -1,13 +1,19 @@
 ---
 name: windows-utf8-shell
-description: Use when working on Windows projects with Chinese filenames or content, especially when PowerShell, cmd, Git, Python, or text files may show mojibake or encoding-related output problems.
+description: Use when working on Windows projects with Chinese filenames or content, especially when reading, summarizing, diffing, or modifying text through PowerShell, cmd, Git, Python, or shell-driven tools may produce mojibake or encoding-related output problems.
 metadata:
   short-description: Keep Windows shell work UTF-8 friendly
 ---
 
 # Windows UTF-8 Shell
 
-Use this skill when a task involves Windows shell commands, Chinese paths or text, Git output, or suspected mojibake such as unreadable Chinese comments. The guidance is also suitable for other AI coding agents, but this folder is packaged in Codex skill format.
+Use this skill when a task involves Windows shell commands, Chinese paths or text, Git output, or suspected mojibake such as unreadable Chinese comments. Also use it before relying on terminal output from files that may contain Chinese, even if the user did not explicitly report an encoding problem. The guidance is suitable for other AI coding agents, but this folder is packaged in Codex skill format.
+
+## Core Behavior
+
+When a task may involve Chinese text on Windows, do not wait until the user explicitly asks about mojibake. Before relying on terminal output as source content, make the shell and reader choice encoding-aware.
+
+If command output appears garbled, do not summarize, transform, or rewrite files based on that garbled output. First distinguish among terminal display encoding, file encoding, Git path quoting, and actual file bytes.
 
 ## Default Shell Choice
 
@@ -39,7 +45,7 @@ For `cmd.exe`, use `chcp 65001` before inspecting Chinese output.
 
 When reading files that may contain Chinese, prefer tools and flags that preserve UTF-8. In PowerShell, use explicit encodings where available, such as `Get-Content -Encoding UTF8` and `Set-Content -Encoding utf8NoBOM`.
 
-Do not conclude a file is corrupt solely because terminal output is mojibake. First distinguish among terminal display encoding, file encoding, Git path quoting, and actual file bytes.
+If UTF-8 reading produces mojibake, try an alternate read path before drawing conclusions. Some older Windows files may be ANSI/GBK, while modern Markdown, source, and configuration files are often UTF-8.
 
 Before modifying encodings or rewriting files, inspect the user-visible risk and preserve existing content. Ask for permission before changing user-level shell profiles, global Git config, PATH, installed tools, or other persistent machine settings.
 
