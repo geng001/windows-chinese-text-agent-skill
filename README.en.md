@@ -52,6 +52,8 @@ The skill changes the agent's working habits:
 
 This is closer to the real use case: the user only asks the agent to read a Chinese config file. They did not ask "why is this mojibake?" If the first read is garbled, the agent should not answer from that garbled output or immediately rewrite the file. It should re-read with a better shell or encoding choice and confirm what the file actually says.
 
+The repository also includes a real test file: [examples/gbk-chinese-sample.txt](examples/gbk-chinese-sample.txt). It is intentionally saved as GBK/ANSI Chinese text so you can see whether an agent trusts garbled output or re-reads it correctly.
+
 ## What It Helps With
 
 - Chinese filenames rendered as escaped Git paths

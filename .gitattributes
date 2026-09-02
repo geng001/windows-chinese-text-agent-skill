@@ -1,0 +1,3 @@
+# Intentional GBK/ANSI fixture for mojibake-reading tests
+examples/gbk-chinese-sample.txt binary
+
