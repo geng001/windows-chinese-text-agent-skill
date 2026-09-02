@@ -20,6 +20,12 @@ These rules teach an agent to slow down at the right moment: prefer PowerShell 7
 - Safer diagnosis before converting or rewriting file encodings
 - Careful handling of editor-generated local state files in text repositories
 
+## A Concrete Example
+
+![Mojibake diagnosis before and after](assets/mojibake-diagnosis-example.svg)
+
+The point is not to convert every file to UTF-8. The point is to diagnose where the mojibake comes from first. The left side shows Chinese text misread as UTF-8; the right side shows the same content read with its actual encoding. A safer agent diagnoses first, then changes files only when needed.
+
 ## Installation for Codex
 
 Copy the `windows-utf8-shell` folder into your Codex skills directory.

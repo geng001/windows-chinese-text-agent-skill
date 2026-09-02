@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="620" viewBox="0 0 1120 620" role="img" aria-labelledby="title desc">
+  <title id="title">Windows Chinese text encoding diagnosis example</title>
+  <desc id="desc">A before and after terminal example showing mojibake on the left and correct diagnosis on the right.</desc>
+  <style>
+    .bg { fill: #f6f8fa; }
+    .card { fill: #ffffff; stroke: #d0d7de; stroke-width: 1; }
+    .topbar { fill: #24292f; }
+    .dot-red { fill: #ff5f56; }
+    .dot-yellow { fill: #ffbd2e; }
+    .dot-green { fill: #27c93f; }
+    .title { font: 700 24px "Segoe UI", Arial, sans-serif; fill: #24292f; }
+    .subtitle { font: 16px "Segoe UI", Arial, sans-serif; fill: #57606a; }
+    .label-bad { font: 700 18px "Segoe UI", Arial, sans-serif; fill: #cf222e; }
+    .label-good { font: 700 18px "Segoe UI", Arial, sans-serif; fill: #1a7f37; }
+    .terminal-title { font: 13px "Segoe UI", Arial, sans-serif; fill: #f6f8fa; }
+    .code { font: 18px Consolas, "Cascadia Mono", "Microsoft YaHei", monospace; fill: #24292f; }
+    .muted { fill: #6e7781; }
+    .bad { fill: #cf222e; }
+    .good { fill: #1a7f37; }
+    .note { font: 16px "Segoe UI", Arial, sans-serif; fill: #24292f; }
+  </style>
+  <rect class="bg" width="1120" height="620" rx="18"/>
+  <text x="48" y="58" class="title">Concrete example: mojibake is not always file corruption</text>
+  <text x="48" y="88" class="subtitle">The agent should diagnose terminal encoding, file encoding, and Git path quoting before rewriting files.</text>
+
+  <rect x="48" y="122" width="492" height="390" rx="12" class="card"/>
+  <rect x="48" y="122" width="492" height="42" rx="12" class="topbar"/>
+  <circle cx="76" cy="143" r="6" class="dot-red"/>
+  <circle cx="96" cy="143" r="6" class="dot-yellow"/>
+  <circle cx="116" cy="143" r="6" class="dot-green"/>
+  <text x="144" y="149" class="terminal-title">PowerShell output</text>
+  <text x="72" y="198" class="label-bad">Before: wrong conclusion</text>
+  <text x="72" y="240" class="code muted">PS&gt; Get-Content .gitignore -Encoding UTF8</text>
+  <text x="72" y="282" class="code bad"># Obsidian ���ı�������</text>
+  <text x="72" y="318" class="code bad"># �����������ļ���...</text>
+  <text x="72" y="374" class="note">Bad agent reaction:</text>
+  <text x="72" y="408" class="code bad">"The file is corrupted. Rewrite it."</text>
+  <text x="72" y="462" class="note">Risk: overwrites a valid ANSI/GBK file.</text>
+
+  <rect x="580" y="122" width="492" height="390" rx="12" class="card"/>
+  <rect x="580" y="122" width="492" height="42" rx="12" class="topbar"/>
+  <circle cx="608" cy="143" r="6" class="dot-red"/>
+  <circle cx="628" cy="143" r="6" class="dot-yellow"/>
+  <circle cx="648" cy="143" r="6" class="dot-green"/>
+  <text x="676" y="149" class="terminal-title">PowerShell output</text>
+  <text x="604" y="198" class="label-good">After: safer diagnosis</text>
+  <text x="604" y="240" class="code muted">PS&gt; Get-Content .gitignore -Encoding ansi</text>
+  <text x="604" y="282" class="code good"># Obsidian 核心本地配置</text>
+  <text x="604" y="318" class="code good"># 工作区布局文件...</text>
+  <text x="604" y="374" class="note">Good agent reaction:</text>
+  <text x="604" y="408" class="code good">"This is likely ANSI/GBK, not corruption."</text>
+  <text x="604" y="462" class="note">Next step: ask before converting to UTF-8.</text>
+
+  <rect x="48" y="540" width="1024" height="42" rx="8" fill="#ddf4ff" stroke="#54aeef"/>
+  <text x="72" y="567" class="note">Rule of thumb: diagnose first, then change files only with clear evidence and user approval.</text>
+</svg>
+
