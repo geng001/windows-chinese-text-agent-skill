@@ -13,7 +13,7 @@ Use this skill when a task involves Windows shell commands, Chinese paths or tex
 
 When a task may involve Chinese text on Windows, do not wait until the user explicitly asks about mojibake. Before relying on terminal output as source content, make the shell and reader choice encoding-aware.
 
-If command output appears garbled, do not summarize, transform, or rewrite files based on that garbled output. First distinguish among terminal display encoding, file encoding, Git path quoting, and actual file bytes.
+If command output appears garbled, do not summarize, transform, or rewrite files based on that garbled output. First distinguish among terminal display encoding, file encoding, Git path quoting, and actual file bytes. Do not rewrite or convert a file solely because terminal output appears garbled.
 
 ## Default Shell Choice
 
@@ -28,7 +28,7 @@ Keep Windows PowerShell 5.1 (`powershell`) available for compatibility, but do n
 
 ## Session Encoding
 
-Before commands that read, print, diff, generate, or pipe Chinese text, make the session UTF-8 friendly:
+When Chinese text will be inspected, diffed, generated, or piped and the current shell encoding is uncertain, make the session UTF-8 friendly before relying on the output:
 
 ```powershell
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false
@@ -39,7 +39,7 @@ $env:PYTHONIOENCODING = 'utf-8'
 $env:LESSCHARSET = 'utf-8'
 ```
 
-For `cmd.exe`, use `chcp 65001` before inspecting Chinese output.
+For `cmd.exe`, prefer `chcp 65001` when working with UTF-8-capable tools, but do not assume it changes the encoding used internally by legacy programs.
 
 ## Reading and Writing Files
 
@@ -47,7 +47,7 @@ When reading files that may contain Chinese, prefer tools and flags that preserv
 
 If UTF-8 reading produces mojibake, try an alternate read path before drawing conclusions. Some older Windows files may be ANSI/GBK, while modern Markdown, source, and configuration files are often UTF-8.
 
-Before modifying encodings or rewriting files, inspect the user-visible risk and preserve existing content. Ask for permission before changing user-level shell profiles, global Git config, PATH, installed tools, or other persistent machine settings.
+Before modifying encodings or rewriting files, inspect the user-visible risk and preserve existing content. Do not silently normalize an existing ANSI/GBK file to UTF-8 unless the task or project convention requires it. Ask for permission before changing user-level shell profiles, global Git config, PATH, installed tools, or other persistent machine settings.
 
 ## Git Defaults
 
@@ -66,3 +66,5 @@ If Git still warns about inaccessible global ignore files or config paths, repor
 For Markdown, source, configuration, and other text repositories on Windows, assume UTF-8 only when the file content or project convention supports it. Some older files may be ANSI/GBK, so check before converting.
 
 Be careful with editor-generated local state files, cache files, and workspace/session files. They may be machine-local, frequently rewritten, or unsuitable for broad repository changes.
+
+After modifying Chinese text files, verify the resulting content and inspect the diff for unintended encoding-only changes or whole-file rewrites.
