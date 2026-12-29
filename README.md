@@ -1,123 +1,56 @@
-# Windows 中文文本 Agent Skill
+# Reading Chinese text on Windows with a coding agent
 
-[English README](README.en.md)
+**English** · [简体中文](README.zh-CN.md)
 
-这是一个给 AI 编码代理使用的 Windows 中文文本读取 skill / 规则集。它用于减少 agent 在通过 PowerShell、cmd、Git 或脚本读取中文文件时，因为终端编码、文件编码或 Git 路径显示不一致而误读内容的情况。
+A file looks fine in your editor, but your coding agent sees `???` in PowerShell. Is the file damaged, or did the terminal read it with the wrong encoding?
 
-这个仓库包含一份可直接安装到 Codex 的 skill，也提供一份通用的 `AGENTS.md`，方便迁移到 Claude Code、Cursor、DeepSeek CLI 或其他支持项目指令的 AI 编码工具。
+This skill asks the agent to check before it edits anything. It covers Chinese text in source files, Markdown, configuration files, and Git paths. You can install the [Codex skill](windows-chinese-text-agent-skill/SKILL.md) or use the [project instructions](AGENTS.md) with another coding assistant.
 
-## 适合什么场景
+## Try it on a real GBK file
 
-当项目运行在 Windows 上，并且包含中文文件名、中文注释、中文 Markdown、中文配置说明或历史 GBK/ANSI 文件时，AI 编码代理可能会通过终端工具读到不可靠的输出。
-
-常见表现包括：
-
-- 中文内容在 PowerShell 或 cmd 中显示成 `���` 一类乱码
-- Git 输出里的中文路径被转义成难读的字节序列
-- 同一个文件在编辑器里正常，终端读取却异常
-- UTF-8、ANSI/GBK、控制台代码页之间不匹配
-- agent 基于异常输出继续总结、判断或修改文件
-
-这个规则集的目的，是让 agent 在这些场景里先确认读取结果是否可信，再继续工作。
-
-## 它做什么
-
-它不是后台程序，也不是自动转码工具。安装后不会扫描文件，也不会自动修改你的系统配置或仓库内容。
-
-它提供的是一组行为规则，让 agent 在 Windows 中文文本场景中更谨慎地处理读取链路：
-
-- 优先考虑使用 PowerShell 7，而不是依赖旧版 Windows PowerShell 5.1 的默认编码行为
-- 执行会读取、输出、diff 或管道传递中文文本的命令前，尽量让终端会话适合 UTF-8
-- 读取结果出现乱码时，先换读取方式或显式指定编码，而不是直接相信异常输出
-- 区分终端显示问题、文件编码问题和 Git 路径转义问题
-- 需要修改 profile、Git 全局配置、PATH 或文件编码时，先征得用户确认
-
-一句话：它不替你“修复所有乱码”，而是提醒 agent **不要把第一次读到的乱码当成真实内容**。
-
-## 一个具体例子
-
-![读取中文文件时的乱码前后对比](assets/mojibake-diagnosis-example.zh-CN.svg)
-
-示例文件：[examples/gbk-chinese-sample.txt](examples/gbk-chinese-sample.txt)
-
-这个文件故意保存为 GBK/ANSI 编码。直接按 UTF-8 读取时，中文会显示成乱码；换成合适的读取方式后，内容才是正常的。这个例子用于测试 agent 是否会在读取异常时停下来重新确认，而不是继续基于乱码内容回答。
-
-## Codex 安装方式
-
-把 `windows-chinese-text-agent-skill` 文件夹复制到 Codex skills 目录。
-
-Windows 上通常是：
+Open this repository with the skill installed, or use the included `AGENTS.md`. Try this prompt.
 
 ```text
-C:\Users\<你的用户名>\.codex\skills\windows-chinese-text-agent-skill\SKILL.md
+Read examples/gbk-chinese-sample.txt and tell me the log level, whether
+the cache is enabled, and the maximum number of connections.
+Explain how you checked the encoding. Leave the file unchanged.
 ```
 
-类 Unix 系统上通常是：
+The [sample file](examples/gbk-chinese-sample.txt) is deliberately saved as GBK. A correct reading gives **INFO**, **cache enabled**, and **20 connections**. If a UTF-8 read fails or produces garbled text, the agent should try another decoding and check the Chinese labels before answering.
+
+![A garbled UTF-8 reading of the sample alongside the correct GBK reading](assets/mojibake-diagnosis-example.svg)
+
+## Install for Codex
+
+Copy the inner [windows-chinese-text-agent-skill](windows-chinese-text-agent-skill/) folder, including its `agents` subdirectory, to one of the [Codex skill locations](https://developers.openai.com/codex/skills/).
+
+| Scope | Where to find the installed file on Windows |
+| --- | --- |
+| Your account | `%USERPROFILE%\.agents\skills\windows-chinese-text-agent-skill\SKILL.md` |
+| One project | `<project>\.agents\skills\windows-chinese-text-agent-skill\SKILL.md` |
+
+On Unix-like systems, the user directory is `~/.agents/skills/`. Restart Codex if the skill doesn't appear. To call it by name, try this prompt.
 
 ```text
-~/.codex/skills/windows-chinese-text-agent-skill/SKILL.md
+Use $windows-chinese-text-agent-skill to read this Chinese Markdown file on Windows.
 ```
 
-复制后重启 Codex，或者开启一个新的任务，让 skill 列表刷新。
+## Use the rules with other tools
 
-## 给其他 AI 编码代理使用
-
-不是所有工具都支持 Codex 的 `SKILL.md` 格式，所以仓库里也提供了通用规则文件：
+Merge the relevant parts of [AGENTS.md](AGENTS.md) into your existing project instructions. For example, put them in your project rules for Cursor or adapt them for Claude Code or DeepSeek CLI. Keep any rules your project already relies on.
 
 ```text
-AGENTS.md
+Follow the Windows Chinese text reading rules in AGENTS.md for this repository.
 ```
 
-你可以根据不同工具复制或改写其中的规则：
+## What the agent checks
 
-- Codex：安装 `windows-chinese-text-agent-skill/` 作为 skill，或者在项目中放置 `AGENTS.md`
-- Claude Code：把 `AGENTS.md` 中的规则放进项目级 agent 指令
-- Cursor：把规则放进项目 Rules 或团队规则
-- DeepSeek CLI 或其他 agent：如果支持项目指令文件，就把这套规则放进去
+- **The shell.** Prefer PowerShell 7 when available. Set up UTF-8 input and output for the session before reading, piping, or comparing text.
+- **The file.** If the output looks wrong, read the bytes again with an explicit encoding. Older Windows projects may have both GBK and UTF-8 files.
+- **The path.** Git can display a Chinese filename as escaped bytes even when the file contents are fine.
 
-简单说：`AGENTS.md` 是通用规则源文件，`windows-chinese-text-agent-skill/SKILL.md` 是 Codex 可安装包。
+The skill provides instructions. Installing it leaves files and system settings alone. It can't identify every encoding, so the agent should confirm the content and ask before converting files or changing shell profiles, global Git settings, or `PATH`.
 
-## 显式调用示例
+## License
 
-Codex 通常可以根据任务内容自动选择这个 skill。也可以显式调用：
-
-```text
-Use $windows-chinese-text-agent-skill to read this Chinese Markdown file safely on Windows.
-```
-
-其他 agent 可以这样提示：
-
-```text
-请遵循 AGENTS.md 里的 Windows 中文文本读取规则处理这个仓库。
-```
-
-## 适用边界
-
-这个项目不承诺自动识别所有编码，也不要求 agent 批量转换仓库文件。它关注的是读取与判断阶段的可靠性：先确认终端输出是否可信，再进行总结、修改或配置调整。
-
-如果文件确实需要从 GBK/ANSI 转成 UTF-8，也应该在确认内容、风险和用户意图之后再做。
-
-## 仓库结构
-
-```text
-windows-chinese-text-agent-skill/
-|-- README.md              # 中文说明，GitHub 默认展示
-|-- README.en.md           # 英文说明
-|-- LICENSE                # MIT 开源许可证
-|-- AGENTS.md              # 通用 AI 编码代理规则
-|-- .gitattributes         # 标记故意保留的 GBK 测试文件
-|-- .gitignore
-|-- assets/
-|   |-- mojibake-diagnosis-example.svg
-|   `-- mojibake-diagnosis-example.zh-CN.svg
-|-- examples/
-|   `-- gbk-chinese-sample.txt
-`-- windows-chinese-text-agent-skill/
-    |-- SKILL.md            # Codex skill 主文件
-    `-- agents/
-        `-- openai.yaml     # Codex 界面展示信息
-```
-
-## 许可证
-
-MIT
+[MIT](LICENSE)
